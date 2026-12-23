@@ -43,7 +43,7 @@ genai_chatbot/
 
 ```powershell
 cd genai_chatbot
-.\venv\Scripts\Activate.ps1
+source venv/bin/activate
 uvicorn backend.main:app --reload
 ```
 
@@ -54,7 +54,7 @@ uvicorn backend.main:app --reload
 
 ```powershell
 cd genai_chatbot
-.\venv\Scripts\Activate.ps1
+source venv/bin/activate
 streamlit run frontend/app.py
 ```
 
