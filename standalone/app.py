@@ -475,6 +475,8 @@ def main():
         render_speech_to_text(client, text_model)
     elif selected_mode == "5. Text -> Speech":
         render_text_to_speech(client, tts_model, text_model)
+    else:
+        st.error('Wrong Choice.. Please change it..')
 
 
 # Standard Python entry point
