@@ -1,0 +1,21 @@
+# Single requirements.txt for the FastAPI Backend + Streamlit Frontend (single venv)
+
+# --- Frontend (Streamlit UI) ---
+streamlit>=1.50.0          # Interactive web UI in pure Python
+requests>=2.31.0           # Sends HTTP requests from Streamlit to FastAPI
+Pillow>=10.0.0             # Opens and displays images
+
+# --- Backend (FastAPI REST API) ---
+fastapi>=0.115.0           # Modern Python REST API framework
+uvicorn[standard]>=0.30.0  # ASGI server that runs FastAPI
+python-multipart>=0.0.9    # Required by FastAPI for file uploads (UploadFile / Form)
+pydantic>=2.0.0            # Request/response validation and Swagger /docs schemas
+python-dotenv>=1.0.0       # Loads API keys and model names from .env
+
+# --- Google Gemini Provider ---
+google-genai>=2.0.0        # Official Google Gen AI Python SDK
+
+# --- Anthropic Claude Provider ---
+anthropic>=0.40.0          # Official Anthropic Python SDK
+SpeechRecognition>=3.10.0  # Helper for Speech -> Text transcription before Claude
+gTTS>=2.5.0                # Helper for Text -> Speech MP3 audio with Claude
