@@ -44,6 +44,16 @@ DEFAULT_CLAUDE_MODEL = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-5-5")
 DEFAULT_MAX_TOKENS = int(os.getenv("LLM_MAX_TOKENS", "1024"))
 
 # ==============================================================================
+# Server, CORS & Upload Safety Limits
+# ==============================================================================
+# Comma-separated browser origins allowed via CORS (Streamlit calls server-side via requests)
+_raw_origins = os.getenv("ALLOWED_ORIGINS", "").strip()
+ALLOWED_ORIGINS = [origin.strip() for origin in _raw_origins.split(",") if origin.strip()]
+
+MAX_IMAGE_UPLOAD_BYTES = int(os.getenv("MAX_IMAGE_UPLOAD_MB", "10")) * 1024 * 1024
+MAX_AUDIO_UPLOAD_BYTES = int(os.getenv("MAX_AUDIO_UPLOAD_MB", "25")) * 1024 * 1024
+
+# ==============================================================================
 # SQLite Database Settings
 # ==============================================================================
 _raw_db_path = os.getenv("SQLITE_DB_PATH", "data/users.db").strip()

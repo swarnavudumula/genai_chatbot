@@ -19,10 +19,9 @@ from pathlib import Path
 from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 
-logger = logging.getLogger("uvicorn.error")
-
 from backend import database
 from backend.config import (
+    ALLOWED_ORIGINS,
     ANTHROPIC_API_KEY,
     DEFAULT_CLAUDE_MODEL,
     DEFAULT_GEMINI_IMAGE_MODEL,
@@ -30,6 +29,8 @@ from backend.config import (
     DEFAULT_GEMINI_TTS_MODEL,
     DEFAULT_MAX_TOKENS,
     GOOGLE_API_KEY,
+    MAX_AUDIO_UPLOAD_BYTES,
+    MAX_IMAGE_UPLOAD_BYTES,
     is_valid_key,
 )
 from backend.schemas import (
@@ -49,6 +50,8 @@ from backend.schemas import (
     UserProfile,
 )
 from backend.services import auth_service, claude_service, gemini_service
+
+logger = logging.getLogger("uvicorn.error")
 
 # ==============================================================================
 # STEP 1: Create the FastAPI application & initialize SQLite on startup
@@ -70,14 +73,15 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Allow local frontends (Streamlit, React, etc.) to call this API cleanly
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# Restrict CORS to configured origins in .env (ALLOWED_ORIGINS); Streamlit calls server-side
+if ALLOWED_ORIGINS:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=ALLOWED_ORIGINS,
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type"],
+    )
 
 
 def _guess_audio_mime(filename: str | None) -> str:
@@ -165,7 +169,6 @@ def api_text_to_text(
     """Send chat messages to Gemini or Claude (requires login)."""
     try:
         messages = [msg.model_dump() for msg in req.messages]
-        print(messages)
         if req.provider == "gemini":
             model_used, reply = gemini_service.text_to_text(messages, model=req.model)
         else:
@@ -235,6 +238,11 @@ async def api_image_to_text(
         image_bytes = await file.read()
         if not image_bytes:
             raise ValueError("Uploaded image file is empty.")
+        if len(image_bytes) > MAX_IMAGE_UPLOAD_BYTES:
+            raise HTTPException(
+                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                detail=f"Image exceeds maximum allowed size of {MAX_IMAGE_UPLOAD_BYTES // (1024 * 1024)} MB.",
+            )
         mime_type = file.content_type or "image/png"
 
         if provider == "gemini":
@@ -278,6 +286,11 @@ async def api_speech_to_text(
         audio_bytes = await file.read()
         if not audio_bytes:
             raise ValueError("Uploaded audio file is empty.")
+        if len(audio_bytes) > MAX_AUDIO_UPLOAD_BYTES:
+            raise HTTPException(
+                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                detail=f"Audio exceeds maximum allowed size of {MAX_AUDIO_UPLOAD_BYTES // (1024 * 1024)} MB.",
+            )
         mime_type = file.content_type or _guess_audio_mime(file.filename)
 
         if provider == "gemini":

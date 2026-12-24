@@ -41,7 +41,7 @@ genai_chatbot/
 
 ### 1. Start the FastAPI Backend (Terminal 1)
 
-```powershell
+```bash
 cd genai_chatbot
 source venv/bin/activate
 uvicorn backend.main:app --reload
@@ -52,7 +52,7 @@ uvicorn backend.main:app --reload
 
 ### 2. Start the Streamlit Frontend (Terminal 2)
 
-```powershell
+```bash
 cd genai_chatbot
 source venv/bin/activate
 streamlit run frontend/app.py
